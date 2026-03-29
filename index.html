@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Medieval Jump</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #222;
+    }
+    canvas {
+        display: block;
+        margin: auto;
+        background: linear-gradient(#87CEEB, #4CAF50);
+    }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="800" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Player (cavaleiro)
+let player = {
+    x: 100,
+    y: 300,
+    width: 40,
+    height: 60,
+    dy: 0,
+    gravity: 0.6,
+    jumpForce: -12,
+    grounded: true
+};
+
+// Obstáculos (barris/espinhos)
+let obstacles = [];
+let frame = 0;
+let score = 0;
+
+// Controle
+document.addEventListener("keydown", function(e) {
+    if (e.code === "Space" && player.grounded) {
+        player.dy = player.jumpForce;
+        player.grounded = false;
+    }
+});
+
+// Criar obstáculos
+function spawnObstacle() {
+    obstacles.push({
+        x: canvas.width,
+        y: 320,
+        width: 30,
+        height: 30
+    });
+}
+
+// Atualizar jogo
+function update() {
+    frame++;
+
+    // Gravidade
+    player.dy += player.gravity;
+    player.y += player.dy;
+
+    // Chão
+    if (player.y >= 300) {
+        player.y = 300;
+        player.dy = 0;
+        player.grounded = true;
+    }
+
+    // Obstáculos
+    if (frame % 100 === 0) {
+        spawnObstacle();
+    }
+
+    for (let i = 0; i < obstacles.length; i++) {
+        obstacles[i].x -= 5;
+
+        // Colisão
+        if (
+            player.x < obstacles[i].x + obstacles[i].width &&
+            player.x + player.width > obstacles[i].x &&
+            player.y < obstacles[i].y + obstacles[i].height &&
+            player.y + player.height > obstacles[i].y
+        ) {
+            alert("Game Over! Pontuação: " + score);
+            document.location.reload();
+        }
+    }
+
+    score++;
+}
+
+// Desenhar
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Chão
+    ctx.fillStyle = "#654321";
+    ctx.fillRect(0, 360, canvas.width, 40);
+
+    // Player (cavaleiro)
+    ctx.fillStyle = "gray";
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+
+    // Obstáculos
+    ctx.fillStyle = "darkred";
+    obstacles.forEach(obs => {
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+    });
+
+    // Score
+    ctx.fillStyle = "black";
+    ctx.font = "20px Arial";
+    ctx.fillText("Pontos: " + score, 10, 30);
+}
+
+// Loop do jogo
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
